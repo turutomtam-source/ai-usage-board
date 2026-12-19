@@ -1,0 +1,51 @@
+{
+  "updated_at": "2026-12-19T07:41:37Z",
+  "providers": [
+    {
+      "id": "claude",
+      "name": "Claude",
+      "subtitle": "ジーク / Claude Code",
+      "status": "ok",
+      "five_hour": {
+        "used_percent": 0.0,
+        "resets_at": null
+      },
+      "weekly": {
+        "used_percent": 4.0,
+        "resets_at": "2026-12-25T13:00:00Z"
+      },
+      "note": null
+    },
+    {
+      "id": "codex",
+      "name": "ChatGPT",
+      "subtitle": "Codex",
+      "status": "ok",
+      "five_hour": {
+        "used_percent": 2.0,
+        "resets_at": "2026-12-19T12:38:08Z"
+      },
+      "weekly": {
+        "used_percent": 35.0,
+        "resets_at": "2026-12-24T06:14:17Z"
+      },
+      "note": null,
+      "observed_at": "2026-12-19T07:40:12Z"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "subtitle": "Antigravity",
+      "status": "ok",
+      "five_hour": {
+        "used_percent": 1.4,
+        "resets_at": "2026-12-19T11:26:32Z"
+      },
+      "weekly": {
+        "used_percent": 4.1,
+        "resets_at": "2026-12-26T01:26:32Z"
+      },
+      "note": null
+    }
+  ]
+}
