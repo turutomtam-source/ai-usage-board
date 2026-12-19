@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI使用量" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>AI使用量ボード</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-soft: #1a2440;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --claude: #f97316;
+      --codex: #10b981;
+      --gemini: #3b82f6;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      padding: max(16px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .updated {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .refresh-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .refresh-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+    }
+
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .banner.ok {
+      background: var(--ok-bg);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    .banner.danger {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .banner-sub {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--accent, var(--gemini));
+    }
+
+    .card[data-id="claude"] { --accent: var(--claude); }
+    .card[data-id="codex"] { --accent: var(--codex); }
+    .card[data-id="gemini"] { --accent: var(--gemini); }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.ok { background: var(--ok-bg); color: #86efac; }
+    .pill.warn { background: var(--warn-bg); color: #fcd34d; }
+    .pill.danger { background: var(--danger-bg); color: #fca5a5; }
+    .pill.err { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    .meter {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .meter + .meter {
+      margin-top: 10px;
+    }
+
+    .meter-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .meter-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #dbe4ff;
+    }
+
+    .meter-nums {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .pct {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pct.ok { color: #86efac; }
+    .pct.warn { color: #fcd34d; }
+    .pct.danger { color: #fca5a5; }
+
+    .remain {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      min-width: 2px;
+    }
+
+    .bar-fill.ok { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .bar-fill.warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .bar-fill.danger { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    .reset-info {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .error-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fecaca;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title-group">
+        <h1>AI使用量ボード</h1>
+        <div class="updated" id="updatedAt">読み込み中...</div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" type="button">更新</button>
+    </header>
+
+    <div class="banner" id="banner">
+      <div class="banner-left">
+        <span class="dot"></span>
+        <span id="bannerText">状況を確認しています...</span>
+      </div>
+      <span class="banner-sub" id="bannerSub"></span>
+    </div>
+
+    <main class="grid" id="grid"></main>
+
+    <footer>
+      Macから15分ごとに自動更新（トークン消費なし）<br />
+      緑 0〜59% ／ 黄 60〜79% ／ 赤 80%以上
+    </footer>
+  </div>
+
+  <script>
+    const gridEl = document.getElementById("grid");
+    const updatedEl = document.getElementById("updatedAt");
+    const bannerEl = document.getElementById("banner");
+    const bannerTextEl = document.getElementById("bannerText");
+    const bannerSubEl = document.getElementById("bannerSub");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function levelOf(pct) {
+      if (pct == null) return "err";
+      if (pct >= 80) return "danger";
+      if (pct >= 60) return "warn";
+      return "ok";
+    }
+
+    function levelLabel(lvl) {
+      if (lvl === "danger") return "上限接近";
+      if (lvl === "warn") return "注意";
+      if (lvl === "ok") return "余裕あり";
+      return "要確認";
+    }
+
+    function formatAgo(iso) {
+      if (!iso) return "不明";
+      const diffMin = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+      if (diffMin < 1) return "たった今";
+      if (diffMin < 60) return `${diffMin}分前`;
+      const h = Math.floor(diffMin / 60);
+      const m = diffMin % 60;
+      if (h < 24) return m > 0 ? `${h}時間${m}分前` : `${h}時間前`;
+      return `${Math.floor(h / 24)}日前`;
+    }
+
+    function formatClock(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      const now = new Date();
+      const sameDay = now.getFullYear() === d.getFullYear() &&
+        now.getMonth() === d.getMonth() &&
+        now.getDate() === d.getDate();
+      return sameDay ? `${hh}:${mi}` : `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function formatReset(iso, pct) {
+      if (!iso) {
+        return { left: pct === 0 ? "回復済み" : "制限なし", at: "" };
+      }
+      const diffMs = new Date(iso).getTime() - Date.now();
+      if (diffMs <= 0) {
+        return { left: "回復済み", at: "" };
+      }
+      const totalMin = Math.ceil(diffMs / 60000);
+      const days = Math.floor(totalMin / 1440);
+      const hours = Math.floor((totalMin % 1440) / 60);
+      const mins = totalMin % 60;
+      let left = "";
+      if (days > 0) {
+        left = hours > 0 ? `あと${days}日${hours}時間で回復` : `あと${days}日で回復`;
+      } else if (hours > 0) {
+        left = mins > 0 ? `あと${hours}時間${mins}分で回復` : `あと${hours}時間で回復`;
+      } else {
+        left = `あと${mins}分で回復`;
+      }
+      return { left, at: `${formatClock(iso)} 回復` };
+    }
+
+    function effectiveBucket(bucket) {
+      if (!bucket) return null;
+      if (bucket.resets_at && new Date(bucket.resets_at).getTime() <= Date.now()) {
+        return { used_percent: 0, resets_at: null };
+      }
+      return bucket;
+    }
+
+    function renderMeter(label, rawBucket) {
+      const bucket = effectiveBucket(rawBucket);
+      if (!bucket || bucket.used_percent == null) {
+        return `
+          <div class="meter">
+            <div class="meter-top">
+              <span class="meter-label">${label}</span>
+              <span class="remain">データなし</span>
+            </div>
+          </div>
+        `;
+      }
+      const used = Math.round(bucket.used_percent);
+      const remain = Math.max(0, 100 - used);
+      const lvl = levelOf(used);
+      const reset = formatReset(bucket.resets_at, used);
+      return `
+        <div class="meter">
+          <div class="meter-top">
+            <span class="meter-label">${label}</span>
+            <div class="meter-nums">
+              <span class="pct ${lvl}">${used}%</span>
+              <span class="remain">残り ${remain}%</span>
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${lvl}" style="width: ${Math.min(100, Math.max(0, used))}%"></div>
+          </div>
+          <div class="reset-info">
+            <span>${reset.left}</span>
+            <span>${reset.at}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function render(data) {
+      const updated = data.updated_at;
+      const staleMin = updated ? Math.floor((Date.now() - new Date(updated).getTime()) / 60000) : 999;
+      updatedEl.textContent = updated
+        ? `最終更新 ${formatClock(updated)}（${formatAgo(updated)}）`
+        : "最終更新 不明";
+
+      let worstLevel = "ok";
+      const alerts = [];
+      const rank = { ok: 0, warn: 1, danger: 2, err: 1 };
+
+      const html = (data.providers || []).map((p) => {
+        if (p.status !== "ok") {
+          if (rank.err > rank[worstLevel]) worstLevel = "warn";
+          alerts.push(`${p.name} 取得エラー`);
+          return `
+            <section class="card" data-id="${p.id}">
+              <div class="card-head">
+                <div>
+                  <span class="card-name">${p.name}</span>
+                  <span class="card-sub">${p.subtitle || ""}</span>
+                </div>
+                <span class="pill err">取得エラー</span>
+              </div>
+              <div class="error-box">${p.note || "数値を取得できませんでした"}</div>
+            </section>
+          `;
+        }
+
+        const b5 = effectiveBucket(p.five_hour);
+        const bw = effectiveBucket(p.weekly);
+        const maxPct = Math.max(b5?.used_percent ?? 0, bw?.used_percent ?? 0);
+        const cardLvl = levelOf(maxPct);
+        if (rank[cardLvl] > rank[worstLevel]) worstLevel = cardLvl;
+        if (cardLvl === "danger") alerts.push(`${p.name} ${Math.round(maxPct)}%`);
+        else if (cardLvl === "warn") alerts.push(`${p.name} ${Math.round(maxPct)}%`);
+
+        return `
+          <section class="card" data-id="${p.id}">
+            <div class="card-head">
+              <div>
+                <span class="card-name">${p.name}</span>
+                <span class="card-sub">${p.subtitle || ""}</span>
+              </div>
+              <span class="pill ${cardLvl}">${levelLabel(cardLvl)}</span>
+            </div>
+            ${renderMeter("5時間制限", p.five_hour)}
+            ${renderMeter("週間制限", p.weekly)}
+          </section>
+        `;
+      }).join("");
+
+      gridEl.innerHTML = html;
+
+      bannerEl.className = "banner";
+      if (staleMin >= 60) {
+        bannerEl.classList.add("warn");
+        bannerTextEl.textContent = `更新が ${formatAgo(updated)} で止まっています（Macスリープ中など）`;
+        bannerSubEl.textContent = alerts.join(" / ");
+      } else if (worstLevel === "danger") {
+        bannerEl.classList.add("danger");
+        bannerTextEl.textContent = `上限に近いAIがあります（${alerts.join("、")}）`;
+        bannerSubEl.textContent = "割り振り確認";
+      } else if (worstLevel === "warn") {
+        bannerEl.classList.add("warn");
+        bannerTextEl.textContent = `使用量が増えています（${alerts.join("、")}）`;
+        bannerSubEl.textContent = "ペース注意";
+      } else {
+        bannerEl.classList.add("ok");
+        bannerTextEl.textContent = "3つのAIすべて余裕があります";
+        bannerSubEl.textContent = "そのまま作業OK";
+      }
+    }
+
+    async function load() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "更新中...";
+      try {
+        const res = await fetch(`./usage.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        bannerEl.className = "banner danger";
+        bannerTextEl.textContent = "データの読み込みに失敗しました";
+        bannerSubEl.textContent = String(err.message || err);
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "更新";
+      }
+    }
+
+    refreshBtn.addEventListener("click", load);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") load();
+    });
+
+    load();
+    setInterval(load, 60000);
+  </script>
+</body>
+</html>
