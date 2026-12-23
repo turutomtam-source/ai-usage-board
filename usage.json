@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T20:03:18Z",
+  "updated_at": "2026-12-23T20:18:25Z",
   "providers": [
     {
       "id": "gemini",
@@ -8,7 +8,7 @@
       "status": "ok",
       "five_hour": {
         "used_percent": 0.0,
-        "resets_at": "2026-12-24T01:03:18Z"
+        "resets_at": "2026-12-24T01:18:24Z"
       },
       "weekly": {
         "used_percent": 50.1,
