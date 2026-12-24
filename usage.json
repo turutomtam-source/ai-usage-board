@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T14:42:19Z",
+  "updated_at": "2026-12-24T14:57:26Z",
   "providers": [
     {
       "id": "gemini",
@@ -7,11 +7,11 @@
       "subtitle": "Antigravity",
       "status": "ok",
       "five_hour": {
-        "used_percent": 3.5,
+        "used_percent": 5.1,
         "resets_at": "2026-12-24T17:39:12Z"
       },
       "weekly": {
-        "used_percent": 53.7,
+        "used_percent": 54.1,
         "resets_at": "2026-12-26T01:26:32Z"
       },
       "note": null
@@ -22,15 +22,15 @@
       "subtitle": "Codex",
       "status": "ok",
       "five_hour": {
-        "used_percent": 8.0,
+        "used_percent": 17.0,
         "resets_at": "2026-12-24T19:00:09Z"
       },
       "weekly": {
-        "used_percent": 22.0,
+        "used_percent": 23.0,
         "resets_at": "2026-12-26T23:30:08Z"
       },
       "note": null,
-      "observed_at": "2026-12-24T14:42:11Z"
+      "observed_at": "2026-12-24T14:52:53Z"
     },
     {
       "id": "claude",
