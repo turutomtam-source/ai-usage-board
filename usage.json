@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T02:36:19Z",
+  "updated_at": "2026-12-24T02:51:26Z",
   "providers": [
     {
       "id": "gemini",
@@ -38,8 +38,8 @@
       "subtitle": "ジーク / Claude Code",
       "status": "ok",
       "five_hour": {
-        "used_percent": 2.0,
-        "resets_at": "2026-12-24T02:50:00Z"
+        "used_percent": 0.0,
+        "resets_at": null
       },
       "weekly": {
         "used_percent": 17.0,
