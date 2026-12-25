@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T13:37:55Z",
+  "updated_at": "2026-12-25T13:53:01Z",
   "providers": [
     {
       "id": "gemini",
@@ -7,11 +7,11 @@
       "subtitle": "Antigravity",
       "status": "ok",
       "five_hour": {
-        "used_percent": 2.7,
+        "used_percent": 5.1,
         "resets_at": "2026-12-25T17:29:19Z"
       },
       "weekly": {
-        "used_percent": 9.1,
+        "used_percent": 9.7,
         "resets_at": "2026-12-26T01:26:32Z"
       },
       "note": null
@@ -22,15 +22,15 @@
       "subtitle": "Codex",
       "status": "ok",
       "five_hour": {
-        "used_percent": 0.0,
-        "resets_at": null
+        "used_percent": 1.0,
+        "resets_at": "2026-12-25T18:45:09Z"
       },
       "weekly": {
         "used_percent": 42.0,
         "resets_at": "2026-12-26T23:30:08Z"
       },
       "note": null,
-      "observed_at": "2026-12-25T10:10:58Z"
+      "observed_at": "2026-12-25T13:46:30Z"
     },
     {
       "id": "claude",
@@ -38,7 +38,7 @@
       "subtitle": "ジーク / Claude Code",
       "status": "ok",
       "five_hour": {
-        "used_percent": 29.0,
+        "used_percent": 30.0,
         "resets_at": "2026-12-25T15:10:00Z"
       },
       "weekly": {
