@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T13:45:10Z",
+  "updated_at": "2026-12-27T14:00:17Z",
   "providers": [
     {
       "id": "gemini",
@@ -23,14 +23,14 @@
       "status": "ok",
       "five_hour": {
         "used_percent": 0.0,
-        "resets_at": null
+        "resets_at": "2026-12-27T19:00:09Z"
       },
       "weekly": {
-        "used_percent": 4.0,
-        "resets_at": "2027-01-01T23:30:10Z"
+        "used_percent": 0.0,
+        "resets_at": "2027-01-03T14:00:09Z"
       },
       "note": null,
-      "observed_at": "2026-12-27T00:25:39Z"
+      "observed_at": "2026-12-27T14:00:13Z"
     },
     {
       "id": "claude",
@@ -38,11 +38,11 @@
       "subtitle": "ジーク / Claude Code",
       "status": "ok",
       "five_hour": {
-        "used_percent": 10.0,
+        "used_percent": 11.0,
         "resets_at": "2026-12-27T18:10:00Z"
       },
       "weekly": {
-        "used_percent": 5.0,
+        "used_percent": 6.0,
         "resets_at": "2027-01-01T13:00:00Z"
       },
       "note": null
