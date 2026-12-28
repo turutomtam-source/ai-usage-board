@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T16:27:44Z",
+  "updated_at": "2026-12-28T16:42:52Z",
   "providers": [
     {
       "id": "gemini",
@@ -22,8 +22,8 @@
       "subtitle": "Codex",
       "status": "ok",
       "five_hour": {
-        "used_percent": 2.0,
-        "resets_at": "2026-12-28T16:35:28Z"
+        "used_percent": 0.0,
+        "resets_at": null
       },
       "weekly": {
         "used_percent": 1.0,
@@ -38,8 +38,8 @@
       "subtitle": "ジーク / Claude Code",
       "status": "ok",
       "five_hour": {
-        "used_percent": 13.0,
-        "resets_at": "2026-12-28T16:30:00Z"
+        "used_percent": 0.0,
+        "resets_at": null
       },
       "weekly": {
         "used_percent": 8.0,
