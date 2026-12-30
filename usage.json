@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T08:17:15Z",
+  "updated_at": "2026-12-30T08:32:22Z",
   "providers": [
     {
       "id": "gemini",
@@ -7,11 +7,11 @@
       "subtitle": "Antigravity",
       "status": "ok",
       "five_hour": {
-        "used_percent": 7.9,
+        "used_percent": 17.8,
         "resets_at": "2026-12-30T10:25:35Z"
       },
       "weekly": {
-        "used_percent": 8.1,
+        "used_percent": 10.6,
         "resets_at": "2027-01-02T01:26:32Z"
       },
       "note": null
